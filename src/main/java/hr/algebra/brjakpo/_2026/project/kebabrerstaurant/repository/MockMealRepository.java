@@ -96,6 +96,7 @@ public class MockMealRepository implements  MealRepository {
             mealToUpdate.setPrice(theMealToUpdate.getPrice());
             mealToUpdate.setNormative(theMealToUpdate.getNormative());
             mealToUpdate.setAllergen(theMealToUpdate.getAllergen());
+            mealToUpdate.setName(theMealToUpdate.getName());
         }
     }
 }

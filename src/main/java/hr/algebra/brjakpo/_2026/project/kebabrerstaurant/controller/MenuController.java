@@ -74,29 +74,56 @@ public class MenuController {
             return "new-meal";
         }
 
-        Meal newOrUpdatedMeal = new Meal();
-        newOrUpdatedMeal.setId(mealForm.getId());
-        newOrUpdatedMeal.setName(mealForm.getName());
-        newOrUpdatedMeal.setDescription(mealForm.getDescription());
-        newOrUpdatedMeal.setPrice(mealForm.getPrice());
-        newOrUpdatedMeal.setNormative(mealForm.getNormative());
+        if(mealForm.getId() == null) {
 
-        List<Allergen> selectedAllergens = new ArrayList<>();
 
-        for(String allergen : mealForm.getSelectedAllergen()) {
-            Arrays.stream(Allergen.values())
-                    .filter(a -> a.getDisplayName().equals(allergen))
-                    .findFirst()
-                    .ifPresent(selectedAllergens::add);
-        }
+            Meal newOrUpdatedMeal = new Meal();
+            newOrUpdatedMeal.setId(mealForm.getId());
+            newOrUpdatedMeal.setName(mealForm.getName());
+            newOrUpdatedMeal.setDescription(mealForm.getDescription());
+            newOrUpdatedMeal.setPrice(mealForm.getPrice());
+            newOrUpdatedMeal.setNormative(mealForm.getNormative());
 
-        newOrUpdatedMeal.setAllergen(selectedAllergens);
+            List<Allergen> selectedAllergens = new ArrayList<>();
 
-        if(Optional.ofNullable(newOrUpdatedMeal.getId()).isPresent()) {
-            mealService.updateMeal(mealForm.getId(), newOrUpdatedMeal);
+            for (String allergen : mealForm.getSelectedAllergen()) {
+                Arrays.stream(Allergen.values())
+                        .filter(a -> a.getDisplayName().equals(allergen))
+                        .findFirst()
+                        .ifPresent(selectedAllergens::add);
+            }
+
+            newOrUpdatedMeal.setAllergen(selectedAllergens);
+
+            if (Optional.ofNullable(newOrUpdatedMeal.getId()).isPresent()) {
+                mealService.updateMeal(mealForm.getId(), newOrUpdatedMeal);
+            } else {
+                mealService.saveNewMeal(newOrUpdatedMeal);
+            }
+
         }
         else {
-            mealService.saveNewMeal(newOrUpdatedMeal);
+
+            Long id = mealForm.getId();
+
+            Optional<Meal> mealToUpdateOptional = mealService.getMealById(id);
+
+            if(mealToUpdateOptional.isPresent()) {
+                Meal newMeal = new Meal();
+                newMeal.setName(mealForm.getName());
+                newMeal.setDescription(mealForm.getDescription());
+                newMeal.setPrice(mealForm.getPrice());
+                newMeal.setNormative(mealForm.getNormative());
+                newMeal.setAllergen(mealForm.getSelectedAllergen().stream()
+                        .map(se -> Allergen.valueOf(se.toUpperCase())).toList());
+                mealService.updateMeal(id, newMeal);
+                //flash.addFlashAttribute("message", "item.removed");
+            }
+            else {
+                //flash.addFlashAttribute("message", "item.removed");
+            }
+
+            return "redirect:/menu";
         }
 
 
