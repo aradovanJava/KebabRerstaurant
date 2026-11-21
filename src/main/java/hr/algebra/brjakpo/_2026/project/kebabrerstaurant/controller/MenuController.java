@@ -2,8 +2,10 @@ package hr.algebra.brjakpo._2026.project.kebabrerstaurant.controller;
 
 import hr.algebra.brjakpo._2026.project.kebabrerstaurant.form.MealForm;
 import hr.algebra.brjakpo._2026.project.kebabrerstaurant.model.Allergen;
+import hr.algebra.brjakpo._2026.project.kebabrerstaurant.model.AllergenEnum;
 import hr.algebra.brjakpo._2026.project.kebabrerstaurant.model.Meal;
 import hr.algebra.brjakpo._2026.project.kebabrerstaurant.model.Menu;
+import hr.algebra.brjakpo._2026.project.kebabrerstaurant.service.AllergenService;
 import hr.algebra.brjakpo._2026.project.kebabrerstaurant.service.MealService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -28,6 +30,7 @@ import java.util.Optional;
 public class MenuController {
 
     private MealService mealService;
+    private AllergenService allergenService;
 
     @GetMapping
     private String getMenu(Model model) {
@@ -50,7 +53,7 @@ public class MenuController {
         //mealForm.setAllergen(List.of(Allergen.MILK.toString()));
         mealForm.setAllergen(
                 Arrays.stream(
-                        Allergen.values()).toList()
+                        AllergenEnum.values()).toList()
                         .stream().map(
                                 al -> al.getDisplayName()).toList());
         //mealForm.setSelectedAllergen(List.of(Allergen.MILK.toString()));
@@ -66,7 +69,7 @@ public class MenuController {
 
         mealForm.setAllergen(
                 Arrays.stream(
-                                Allergen.values()).toList()
+                                AllergenEnum.values()).toList()
                         .stream().map(
                                 al -> al.getDisplayName()).toList());
 
@@ -75,8 +78,6 @@ public class MenuController {
         }
 
         if(mealForm.getId() == null) {
-
-
             Meal newOrUpdatedMeal = new Meal();
             newOrUpdatedMeal.setId(mealForm.getId());
             newOrUpdatedMeal.setName(mealForm.getName());
@@ -86,11 +87,25 @@ public class MenuController {
 
             List<Allergen> selectedAllergens = new ArrayList<>();
 
+            List<Allergen> allergenList = allergenService.findAll();
+
             for (String allergen : mealForm.getSelectedAllergen()) {
-                Arrays.stream(Allergen.values())
+
+                for(AllergenEnum allergenEnum : AllergenEnum.values()) {
+                    if(allergen.equals(allergenEnum.getDisplayName())) {
+                        Allergen allergenEntity = allergenService.findByName(allergenEnum.getDisplayName()).getFirst();
+                        selectedAllergens.add(allergenEntity);
+                    }
+                }
+                /*
+
+                Arrays.stream(AllergenEnum.values())
                         .filter(a -> a.getDisplayName().equals(allergen))
+                        .map(ae -> allergenService.findByName(ae.getDisplayName()).getFirst())
                         .findFirst()
                         .ifPresent(selectedAllergens::add);
+
+                 */
             }
 
             newOrUpdatedMeal.setAllergen(selectedAllergens);
@@ -109,13 +124,24 @@ public class MenuController {
             Optional<Meal> mealToUpdateOptional = mealService.getMealById(id);
 
             if(mealToUpdateOptional.isPresent()) {
-                Meal newMeal = new Meal();
+                //Meal newMeal = new Meal();
+                Meal newMeal =  mealToUpdateOptional.get();
                 newMeal.setName(mealForm.getName());
                 newMeal.setDescription(mealForm.getDescription());
                 newMeal.setPrice(mealForm.getPrice());
                 newMeal.setNormative(mealForm.getNormative());
-                newMeal.setAllergen(mealForm.getSelectedAllergen().stream()
-                        .map(se -> Allergen.valueOf(se.toUpperCase())).toList());
+                newMeal.getAllergen().clear();
+                //newMeal.setAllergen(mealForm.getSelectedAllergen().stream()
+                //        .map(se -> AllergenEnum.valueOf(se.toUpperCase())).toList());
+
+                List<Allergen> selectedAllergens = new ArrayList<>();
+
+                for (String allegenStringName : mealForm.getSelectedAllergen()) {
+                    Allergen allergen =  allergenService.findByName(allegenStringName).getFirst();
+                    selectedAllergens.add(allergen);
+                }
+
+                newMeal.setAllergen(selectedAllergens);
                 mealService.updateMeal(id, newMeal);
                 //flash.addFlashAttribute("message", "item.removed");
             }
@@ -143,10 +169,11 @@ public class MenuController {
             mealForm.setNormative(meal.getNormative());
             mealForm.setAllergen(
                     Arrays.stream(
-                                    Allergen.values()).toList()
+                                    AllergenEnum.values()).toList()
                             .stream().map(
                                     al -> al.getDisplayName()).toList());
-            mealForm.setSelectedAllergen(meal.getAllergen().stream().map(a -> a.getDisplayName()).toList());
+            //mealForm.setSelectedAllergen(meal.getAllergenEnum().stream().map(a -> a.getDisplayName()).toList());
+            mealForm.setSelectedAllergen(meal.getAllergen().stream().map(a -> a.getName()).toList());
             model.addAttribute("mealForm", mealForm);
         }
 

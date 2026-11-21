@@ -1,6 +1,6 @@
 package hr.algebra.brjakpo._2026.project.kebabrerstaurant.repository;
 
-import hr.algebra.brjakpo._2026.project.kebabrerstaurant.model.Allergen;
+import hr.algebra.brjakpo._2026.project.kebabrerstaurant.model.AllergenEnum;
 import hr.algebra.brjakpo._2026.project.kebabrerstaurant.model.Meal;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,7 +29,7 @@ public class MockMealRepository implements  MealRepository {
                 """);
         theFirstKebab.setPrice(new BigDecimal(7));
         theFirstKebab.setNormative(new BigDecimal(200));
-        theFirstKebab.setAllergen(List.of(Allergen.WHEAT, Allergen.MILK));
+        //theFirstKebab.setAllergen(List.of(AllergenEnum.WHEAT, AllergenEnum.MILK));
 
         Meal theSecondKebab = new Meal();
         theSecondKebab.setId(2L);
@@ -43,7 +43,7 @@ public class MockMealRepository implements  MealRepository {
                 """);
         theSecondKebab.setPrice(new BigDecimal(7));
         theSecondKebab.setNormative(new BigDecimal(200));
-        theSecondKebab.setAllergen(List.of(Allergen.WHEAT, Allergen.MILK));
+        //theSecondKebab.setAllergen(List.of(AllergenEnum.WHEAT, AllergenEnum.MILK));
 
         allMeals.add(theFirstKebab);
         allMeals.add(theSecondKebab);
@@ -95,7 +95,7 @@ public class MockMealRepository implements  MealRepository {
             mealToUpdate.setDescription(theMealToUpdate.getDescription());
             mealToUpdate.setPrice(theMealToUpdate.getPrice());
             mealToUpdate.setNormative(theMealToUpdate.getNormative());
-            mealToUpdate.setAllergen(theMealToUpdate.getAllergen());
+            //mealToUpdate.setAllergen(theMealToUpdate.getAllergenEnum());
             mealToUpdate.setName(theMealToUpdate.getName());
         }
     }

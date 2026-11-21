@@ -1,6 +1,6 @@
 package hr.algebra.brjakpo._2026.project.kebabrerstaurant.form;
 
-import hr.algebra.brjakpo._2026.project.kebabrerstaurant.model.Allergen;
+import hr.algebra.brjakpo._2026.project.kebabrerstaurant.model.AllergenEnum;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
