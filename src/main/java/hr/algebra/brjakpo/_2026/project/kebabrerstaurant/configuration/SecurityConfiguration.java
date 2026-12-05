@@ -17,10 +17,14 @@ public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) {
         return http
+                .csrf((csrf) -> csrf
+                        .ignoringRequestMatchers("/api/**")
+                )
                 .authorizeHttpRequests(authorized -> {
                     authorized.requestMatchers("/menu/*/update", "/menu/*/delete", "/menu/new-meal").hasRole("ADMIN");
                     authorized.requestMatchers("/menu/**").authenticated();
-                    authorized.requestMatchers("/error").permitAll();// Secure /user/** URLs// Allow all other requests
+                    authorized.requestMatchers("/error").permitAll();
+                    authorized.requestMatchers("/api/**", "/api/menu/**").permitAll();// Secure /user/** URLs// Allow all other requests
                 })
                 .formLogin((form) -> form
                         .defaultSuccessUrl("/menu", true)
