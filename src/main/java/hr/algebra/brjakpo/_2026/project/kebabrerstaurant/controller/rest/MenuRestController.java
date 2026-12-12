@@ -35,6 +35,18 @@ public class MenuRestController {
         return new ResponseEntity<>(meals, HttpStatus.OK);
     }
 
+    @GetMapping("/meal/{id}")
+    public ResponseEntity<Meal> getMeal(@PathVariable final Long id) {
+        Optional<Meal> mealOptional = mealService.getMealById(id);
+
+        if(mealOptional.isPresent()) {
+            return new ResponseEntity<>(mealOptional.get(), HttpStatus.OK);
+        }
+        else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
     @PostMapping("/newMeal")
     public ResponseEntity<Meal> addMeal(@RequestBody MealDto mealDto) {
         Meal meal = new Meal();
@@ -42,8 +54,28 @@ public class MenuRestController {
         meal.setPrice(mealDto.getPrice());
         meal.setNormative(mealDto.getNormative());
         meal.setAllergen(mealDto.getAllergen());
+        meal.setDescription(mealDto.getDescription());
         mealService.saveNewMeal(meal);
         return new ResponseEntity<>(meal, HttpStatus.OK);
+    }
+
+    @PutMapping("/meal/{id}")
+    public ResponseEntity<?> updateMeal(@RequestBody MealDto mealDto,  @PathVariable final Long id) {
+        Optional<Meal> mealOptional = mealService.getMealById(id);
+
+        if(mealOptional.isPresent()) {
+           Meal meal = mealOptional.get();
+           meal.setName(mealDto.getName());
+           meal.setPrice(mealDto.getPrice());
+           meal.setNormative(mealDto.getNormative());
+           meal.setAllergen(mealDto.getAllergen());
+           meal.setDescription(mealDto.getDescription());
+           mealService.saveNewMeal(meal);
+           return new ResponseEntity<>(meal, HttpStatus.OK);
+        }
+        else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
     }
 
     @DeleteMapping("/meal/{id}")

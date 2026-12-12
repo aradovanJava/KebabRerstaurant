@@ -35,3 +35,15 @@ INSERT INTO MEAL_ALLERGEN(meal_id, allergen_id)
 VALUES(
 SELECT id FROM MEAL WHERE NAME = 'Döner Kebab',
 SELECT id FROM ALLERGEN WHERE NAME = 'Milk');
+
+INSERT INTO ROLES(name)
+VALUES("USER");
+
+INSERT INTO ROLES(name)
+VALUES("ADMIN");
+
+INSERT INTO USERS(username, password)
+VALUES("user", "$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW", 1);
+
+INSERT INTO USERS(username, password)
+VALUES("admin", "$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW", 2);
