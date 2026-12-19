@@ -6,6 +6,7 @@ import hr.algebra.brjakpo._2026.project.kebabrerstaurant.model.AllergenEnum;
 import hr.algebra.brjakpo._2026.project.kebabrerstaurant.model.Meal;
 import hr.algebra.brjakpo._2026.project.kebabrerstaurant.model.Menu;
 import hr.algebra.brjakpo._2026.project.kebabrerstaurant.service.AllergenService;
+import hr.algebra.brjakpo._2026.project.kebabrerstaurant.service.MealImageService;
 import hr.algebra.brjakpo._2026.project.kebabrerstaurant.service.MealService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -16,12 +17,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -31,6 +34,20 @@ public class MenuController {
 
     private MealService mealService;
     private AllergenService allergenService;
+    private MealImageService mealImageService;
+
+    /**
+     * Picture of a meal, found on the web by the Gemini model.
+     * The menu page loads it per meal after the page itself has loaded.
+     */
+    @GetMapping("{id}/image")
+    @ResponseBody
+    public Map<String, String> getMealImage(@PathVariable Long id) {
+        return mealService.getMealById(id)
+                .flatMap(mealImageService::findImageUrl)
+                .map(url -> Map.of("imageUrl", url))
+                .orElse(Map.of());
+    }
 
     @GetMapping
     private String getMenu(Model model) {

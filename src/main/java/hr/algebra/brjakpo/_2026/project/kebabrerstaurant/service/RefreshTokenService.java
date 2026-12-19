@@ -6,6 +6,7 @@ import hr.algebra.brjakpo._2026.project.kebabrerstaurant.repository.UserReposito
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -20,6 +21,7 @@ public class RefreshTokenService {
     @Value("${jwt.refresh.expiration}")
     private long refreshTokenExpiration;
 
+    @Transactional
     public RefreshToken createRefreshToken(String username) {
 
         User user = userRepository.findByUsername(username)
@@ -51,6 +53,7 @@ public class RefreshTokenService {
     }
     
     //logout
+    @Transactional
     public void deleteByToken(String token) {
         refreshTokenRepository.deleteByToken(token);
     }

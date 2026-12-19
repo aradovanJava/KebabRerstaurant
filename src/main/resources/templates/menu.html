@@ -240,6 +240,15 @@
             font-size: 13px; font-weight: 500;
         }
 
+        td.photo { width: 96px; padding-top: 12px; padding-bottom: 12px; }
+        .meal-photo {
+            display: block; width: 72px; height: 72px;
+            border-radius: var(--radius-md); background: var(--cream-100);
+            object-fit: cover;
+        }
+        .meal-photo.loading { animation: photo-pulse 1.2s ease-in-out infinite; }
+        @keyframes photo-pulse { 50% { opacity: .5; } }
+
         .empty { padding: 36px 25px; text-align: center; color: var(--muted); border-top: 1px solid var(--line); }
 
         [hidden] { display: none !important; }
@@ -383,6 +392,7 @@
                 <table id="menu-table">
                     <thead>
                     <tr>
+                        <th>Photo</th>
                         <th>Name</th>
                         <th>Price (EUR)</th>
                         <th>Allergens</th>
@@ -394,6 +404,12 @@
                     </thead>
                     <tbody>
                     <tr th:each="meal : ${menu.meals}">
+                        <td class="photo">
+                            <img class="meal-photo loading" alt="" referrerpolicy="no-referrer"
+                                 th:attr="data-image-endpoint=@{/menu/{i}/image(i=${meal.id})}"
+                                 th:alt="${meal.name}"
+                                 src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+                        </td>
                         <td class="name" th:text="${meal.name}"></td>
                         <td class="price" th:text="${#numbers.formatDecimal(meal.price, 1, 2)} + ' €'"></td>
                         <td>
@@ -429,6 +445,24 @@
         var h = now.getHours();
         var part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
         document.getElementById('greeting').textContent = part + ', Olivia';
+    })();
+
+    // Meal pictures found by Gemini, loaded one by one after the page has loaded
+    (function () {
+        document.querySelectorAll('img.meal-photo[data-image-endpoint]').forEach(function (img) {
+            fetch(img.dataset.imageEndpoint, { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.ok ? r.json() : {}; })
+                .then(function (data) {
+                    if (data.imageUrl) {
+                        img.onerror = function () { img.classList.remove('loading'); img.removeAttribute('src'); };
+                        img.onload = function () { img.classList.remove('loading'); };
+                        img.src = data.imageUrl;
+                    } else {
+                        img.classList.remove('loading');
+                    }
+                })
+                .catch(function () { img.classList.remove('loading'); });
+        });
     })();
 
     // Client-side search across all columns

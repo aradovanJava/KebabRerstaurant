@@ -36,7 +36,7 @@ public class JwtService {
 		            .orElseThrow();
 		
 		return Jwts.builder().setSubject(username).claim("role",
-						user.getRoles().stream().map(r -> r.getName()).collect(Collectors.joining(", ")))
+						user.getRoles().stream().map(r -> r.getName()).collect(Collectors.joining(",")))
 				.setIssuedAt(new Date())
 				.setExpiration(new Date(System.currentTimeMillis() + accessTokenExpiration))
 				.signWith(getSigningKey(), SignatureAlgorithm.HS256).compact();  // compact -> convert to string
